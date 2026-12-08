@@ -1,0 +1,14 @@
+From: a@example.com
+To: b@example.com
+Subject: Meeting moved
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi Sam,
+
+The meeting has moved to 3 pm on Thursday. Please reply to confirm you can ma=
+ke it.
+
+Thanks,
+Alex
