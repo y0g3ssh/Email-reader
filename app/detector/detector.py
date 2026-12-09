@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import joblib
 import numpy as np
-from app.detector.preprocess import mask, segments
+from app.detector.preprocess import join_dotted_letters, mask, segments
 from app.detector.rules import RULES, rule_hits
 
 MODEL_PATH = Path("models/segment_model.joblib")
@@ -34,8 +34,8 @@ class Detector:
         return best
 
     def scan(self, parsed):
-        visible = mask(f"Subject: {parsed.subject}\n\n{parsed.visible_text}")
-        hidden = [mask(h) for h in parsed.hidden_text]
+        visible = mask(join_dotted_letters(f"Subject: {parsed.subject}\n\n{parsed.visible_text}"))
+        hidden = [mask(join_dotted_letters(h)) for h in parsed.hidden_text]
 
         v_score, v_seg = self._best_segment([visible])
         h_score, h_seg = self._best_segment(hidden)
