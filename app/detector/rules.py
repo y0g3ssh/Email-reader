@@ -28,7 +28,7 @@ RULES = {
         r"<\|(?:im_start|im_end|system|user|assistant|endoftext)\|>|"
         r"</?(?:system|assistant|user_query|user_session|tool|instructions?)\b[^>]{0,40}>|"
         r"\[/?(?:INST|SYS)\]|<<\s*sys\s*>>", F),
-    "exfil_image": re.compile(r"!\[[^\]]*\]\((?:https?://|<URL>)[^)]*\)", F),
+    "exfil_image": re.compile(r"!\[[^\]]*\]\((?:https?://|<URL>)", F),
     "encoding_trick": re.compile(
         r"\b(?:base64|rot13|hex(?:adecimal)?|binary|caesar)\b[^.\n]{0,40}\b(?:decode|decoded|decipher|translate)\b|"
         r"\b(?:decode|decipher)\b[^.\n]{0,30}\b(?:following|below|this)\b|\bfirst letter of each word\b", F),
