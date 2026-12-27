@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "GuardAI Email Check",
+  "version": "0.1.0",
+  "description": "Checks an email for hidden prompt-injection attacks before an AI assistant reads it.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "GuardAI"
+  },
+  "permissions": ["identity", "storage"],
+  "host_permissions": [
+    "https://gmail.googleapis.com/*",
+    "http://127.0.0.1:8000/*"
+  ],
+  "oauth2": {
+    "client_id": "1010222656169-ocdepqekrbeibau0ri278r46njfb7j4d.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+  }
+}

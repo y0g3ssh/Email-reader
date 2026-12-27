@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GuardAI</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>GuardAI</h1>
+    <button id="refresh" type="button">Refresh</button>
+  </header>
+
+  <p id="helper" class="helper"></p>
+
+  <label class="toggle">
+    <input type="checkbox" id="use-llm">
+    Use Gemini for the summary
+    <span>(sends the email text to Google)</span>
+  </label>
+
+  <p id="status" class="status"></p>
+  <ul id="list"></ul>
+  <section id="result" hidden></section>
+
+  <footer>Extension ID: <code id="ext-id"></code></footer>
+  <script src="popup.js"></script>
+</body>
+</html>
