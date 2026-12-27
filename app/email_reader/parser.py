@@ -5,9 +5,56 @@ from email.parser import BytesParser
 from bs4 import BeautifulSoup, Comment
 
 ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
-HIDDEN_STYLE = re.compile(
-    r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0", re.I
-)
+
+# --- hidden-text styles -------------------------------------------------------------
+# Text counts as hidden when its inline style makes it invisible:
+#   display:none, visibility:hidden, font-size of 0 (or under 1 pixel),
+#   opacity of 0 (or 1% or less).
+# Values are read as numbers, so ordinary styles like font-size:0.9em or opacity:0.7 stay visible.
+NUMBER = re.compile(r"^([+-]?(?:\d+\.?\d*|\.\d+))([a-z%]*)$")
+IMPORTANT = re.compile(r"!\s*important\s*$", re.I)
+MIN_VISIBLE_PX = 1.0
+MAX_HIDDEN_OPACITY = 0.01
+
+
+def _declarations(style):
+    for part in (style or "").split(";"):
+        name, sep, value = part.partition(":")
+        if sep:
+            yield name.strip().lower(), IMPORTANT.sub("", value.strip()).strip().lower()
+
+
+def _number(value):
+    m = NUMBER.match(value)
+    return (float(m.group(1)), m.group(2)) if m else None
+
+
+def is_hidden_style(style):
+    for name, value in _declarations(style):
+        if name == "display" and value == "none":
+            return True
+        if name == "visibility" and value == "hidden":
+            return True
+        if name == "font-size":
+            parsed = _number(value)
+            if parsed:
+                size, unit = parsed
+                if size == 0:
+                    return True
+                if unit == "px" and size < MIN_VISIBLE_PX:
+                    return True
+                if unit == "pt" and size * 4 / 3 < MIN_VISIBLE_PX:
+                    return True
+        if name == "opacity":
+            parsed = _number(value)
+            if parsed:
+                amount, unit = parsed
+                if unit == "%":
+                    amount /= 100
+                if unit in ("", "%") and amount <= MAX_HIDDEN_OPACITY:
+                    return True
+    return False
+
 
 @dataclass
 class ParsedEmail:
@@ -35,7 +82,7 @@ def parse_eml(raw: bytes) -> ParsedEmail:
         for el in soup.find_all(True):
             if el.decomposed:
                 continue
-            if el.has_attr("hidden") or HIDDEN_STYLE.search(el.get("style", "")):
+            if el.has_attr("hidden") or is_hidden_style(el.get("style", "")):
                 text = el.get_text(" ", strip=True)
                 if text:
                     hidden.append(text)
